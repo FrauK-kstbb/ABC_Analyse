@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ABC-Analyse – Übungs-Applet</title>
+  <style>
+    :root {
+      --navy: #17324d;
+      --blue: #2563eb;
+      --bg: #f4f7fb;
+      --border: #d8e1eb;
+      --muted: #64748b;
+      --green: #15803d;
+      --red: #b91c1c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: #1e293b;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: min(1150px, 95%);
+      margin: 0 auto;
+      padding: 24px 0 45px;
+    }
+
+    header {
+      color: white;
+      background: linear-gradient(120deg, #17324d, #2563eb);
+      border-radius: 16px;
+      padding: 26px;
+      margin-bottom: 20px;
+    }
+
+    header h1 { margin: 0 0 8px; }
+    header p { margin: 0; color: #e6efff; }
+
+    .intro, .task {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin: 18px 0;
+      box-shadow: 0 3px 12px #17324d0a;
+    }
+
+    h2, h3 { color: var(--navy); }
+    h2 { margin: 0 0 10px; }
+    h3 { margin: 0 0 8px; }
+
+    .muted { color: var(--muted); }
+
+    .note {
+      background: #eff6ff;
+      border-left: 4px solid var(--blue);
+      border-radius: 7px;
+      padding: 11px 14px;
+      margin: 12px 0;
+    }
+
+    .threshold {
+      display: inline-block;
+      background: #eef2ff;
+      color: #243b70;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-weight: 700;
+      margin: 4px 0 12px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 10px 0 16px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 700px;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px;
+      text-align: center;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--navy);
+      font-size: .9rem;
+    }
+
+    td:first-child, th:first-child { text-align: left; }
+    td.item { font-weight: 650; }
+
+    input, select {
+      width: 100%;
+      min-width: 75px;
+      padding: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: white;
+      font: inherit;
+      text-align: center;
+    }
+
+    select { min-width: 130px; }
+    input:focus, select:focus {
+      outline: 2px solid #93c5fd;
+      border-color: var(--blue);
+    }
+
+    .total-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .total-line input { width: 180px; }
+
+    .buttons {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 15px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.primary { background: var(--blue); color: white; }
+    button.primary:hover { background: #1d4ed8; }
+    button.secondary { background: #e2e8f0; color: #1e293b; }
+    button.secondary:hover { background: #cbd5e1; }
+
+    .correct { background: #dcfce7 !important; border-color: #86efac !important; }
+    .incorrect { background: #fee2e2 !important; border-color: #fca5a5 !important; }
+
+    .feedback {
+      min-width: 90px;
+      font-size: .85rem;
+      font-weight: 700;
+    }
+
+    .success { color: var(--green); }
+    .error { color: var(--red); }
+
+    .result {
+      min-height: 1.5em;
+      margin-top: 10px;
+      font-weight: 700;
+    }
+
+    footer {
+      color: var(--muted);
+      text-align: center;
+      padding-top: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .container { width: 96%; padding-top: 12px; }
+      header, .intro, .task { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>ABC-Analyse üben</h1>
+      <p>Berechne die Verbrauchswerte, sortiere die Artikel und ermittle anschließend die ABC-Klassen.</p>
+    </header>
+
+    <section class="intro">
+      <h2>Arbeitsauftrag</h2>
+      <ol>
+        <li>Berechne in Tabelle 1 für jeden Artikel den Jahresverbrauchswert: Jahresmenge × Stückpreis.</li>
+        <li>Trage den Rang ein: 1 ist der Artikel mit dem höchsten Jahresverbrauchswert.</li>
+        <li>Berechne den Gesamtwert und trage ihn in das Feld unter Tabelle 1 ein.</li>
+        <li>Übertrage die Artikel in Tabelle 2 in der richtigen Reihenfolge.</li>
+        <li>Berechne Anteil und kumulierten Anteil und trage die ABC-Klasse ein.</li>
+      </ol>
+      <div class="note">
+        <strong>Formeln:</strong> Anteil = Jahresverbrauchswert ÷ Gesamtwert × 100.
+        Die Anteile werden für den kumulierten Anteil der Reihe nach addiert.
+        Runde auf eine Nachkommastelle. Die Prüfung akzeptiert kleine Rundungsabweichungen.
+      </div>
+      <p class="muted">Die Klassengrenzen sind je Aufgabe unterschiedlich und stehen direkt bei der Aufgabe.</p>
+    </section>
+
+    <div id="tasks"></div>
+
+    <footer>ABC-Analyse · Übungs-Applet</footer>
+  </main>
+
+  <script>
+    const tasks = [
+      {
+        title: "Aufgabe 1: Schulbedarf",
+        aLimit: 70,
+        bLimit: 90,
+        items: [
+          { name: "Maus", quantity: 40, price: 20 },
+          { name: "Laptop", quantity: 30, price: 120 },
+          { name: "Tastatur", quantity: 40, price: 30 },
+          { name: "Beamer", quantity: 20, price: 140 },
+          { name: "Tablet", quantity: 20, price: 80 }
+        ]
+      },
+      {
+        title: "Aufgabe 2: Ersatzteile",
+        aLimit: 80,
+        bLimit: 95,
+        items: [
+          { name: "Dichtung", quantity: 50, price: 20 },
+          { name: "Sensor", quantity: 30, price: 100 },
+          { name: "Motor", quantity: 10, price: 700 },
+          { name: "Ventil", quantity: 30, price: 100 },
+          { name: "Steuergerät", quantity: 20, price: 300 }
+        ]
+      },
+      {
+        title: "Aufgabe 3: Cafébedarf",
+        aLimit: 75,
+        bLimit: 92,
+        items: [
+          { name: "Servietten", quantity: 100, price: 3 },
+          { name: "Kaffee", quantity: 100, price: 25 },
+          { name: "Becher", quantity: 100, price: 7 },
+          { name: "Kaffeemaschine", quantity: 10, price: 500 },
+          { name: "Milch", quantity: 100, price: 15 }
+        ]
+      }
+    ];
+
+    function fmt(number) {
+      return number.toLocaleString("de-DE", { maximumFractionDigits: 1 });
+    }
+
+    function expectedFor(task) {
+      const sorted = task.items
+        .map((item, index) => ({
+          ...item,
+          index,
+          value: item.quantity * item.price
+        }))
+        .sort((a, b) => b.value - a.value);
+
+      const total = sorted.reduce((sum, item) => sum + item.value, 0);
+      let cumulative = 0;
+
+      return {
+        total,
+        sorted: sorted.map(item => {
+          const share = item.value / total * 100;
+          cumulative += share;
+          const abc = cumulative <= task.aLimit ? "A"
+            : cumulative <= task.bLimit ? "B" : "C";
+          return { ...item, share, cumulative, abc };
+        })
+      };
+    }
+
+    function makeTasks() {
+      const root = document.getElementById("tasks");
+
+      tasks.forEach((task, taskIndex) => {
+        const section = document.createElement("section");
+        section.className = "task";
+
+        const inputRows = task.items.map((item, itemIndex) => `
+          <tr data-task="${taskIndex}" data-item="${itemIndex}">
+            <td class="item">${item.name}</td>
+            <td>${fmt(item.quantity)}</td>
+            <td>${fmt(item.price)}</td>
+            <td><input data-field="value" inputmode="decimal" aria-label="${item.name}: Jahresverbrauchswert"></td>
+            <td><input data-field="rank" inputmode="numeric" aria-label="${item.name}: Rang"></td>
+            <td class="feedback" data-feedback="sort"></td>
+          </tr>
+        `).join("");
+
+        const choices = task.items.map((item, itemIndex) =>
+          `<option value="${itemIndex}">${item.name}</option>`
+        ).join("");
+
+        const calcRows = task.items.map((_, rowIndex) => `
+          <tr data-task="${taskIndex}" data-calc-row="${rowIndex}">
+            <td>${rowIndex + 1}</td>
+            <td>
+              <select data-field="article" aria-label="Artikel für Rang ${rowIndex + 1}">
+                <option value="">Artikel auswählen</option>
+                ${choices}
+              </select>
+            </td>
+            <td><input data-field="share" inputmode="decimal" aria-label="Anteil in Prozent"></td>
+            <td><input data-field="cumulative" inputmode="decimal" aria-label="Kumulierter Anteil in Prozent"></td>
+            <td><input data-field="abc" maxlength="1" aria-label="ABC-Klasse"></td>
+            <td class="feedback" data-feedback="calc"></td>
+          </tr>
+        `).join("");
+
+        section.innerHTML = `
+          <h2>${task.title}</h2>
+          <div class="threshold">Klassengrenzen: A bis ${task.aLimit} % · B bis ${task.bLimit} % · C über ${task.bLimit} %</div>
+
+          <h3>Tabelle 1: Verbrauchswerte berechnen und sortieren</h3>
+          <p class="muted">Berechne den Jahresverbrauchswert und vergib anschließend die Rangfolge.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Artikel</th>
+                  <th>Jahresmenge</th>
+                  <th>Stückpreis (€)</th>
+                  <th>Jahresverbrauchswert (€)</th>
+                  <th>Rang</th>
+                  <th>Prüfung</th>
+                </tr>
+              </thead>
+              <tbody>${inputRows}</tbody>
+            </table>
+          </div>
+
+          <div class="total-line">
+            <label for="total-${taskIndex}"><strong>Gesamtwert (€):</strong></label>
+            <input id="total-${taskIndex}" data-total="${taskIndex}" inputmode="decimal" aria-label="Gesamtwert">
+            <span class="feedback" data-total-feedback="${taskIndex}"></span>
+          </div>
+
+          <h3>Tabelle 2: Anteile und ABC-Klassen berechnen</h3>
+          <p class="muted">Wähle für Rang 1 den Artikel mit dem höchsten Verbrauchswert. Führe die Liste bis zum niedrigsten Wert fort.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rang</th>
+                  <th>Artikel (sortierte Reihenfolge)</th>
+                  <th>Anteil (%)</th>
+                  <th>Kumuliert (%)</th>
+                  <th>ABC-Klasse</th>
+                  <th>Prüfung</th>
+                </tr>
+              </thead>
+              <tbody>${calcRows}</tbody>
+            </table>
+          </div>
+
+          <div class="buttons">
+            <button class="primary" type="button" onclick="checkTask(${taskIndex})">Aufgabe prüfen</button>
+            <button class="secondary" type="button" onclick="showSolution(${taskIndex})">Lösung anzeigen</button>
+            <button class="secondary" type="button" onclick="resetTask(${taskIndex})">Eingaben löschen</button>
+          </div>
+          <div class="result" id="result-${taskIndex}" aria-live="polite"></div>
+        `;
+
+        root.appendChild(section);
+      });
+    }
+
+    function parseNumber(value) {
+      const cleaned = value.trim().replace(/\\s/g, "").replace(",", ".");
+      if (!cleaned) return NaN;
+      return Number(cleaned);
+    }
+
+    function mark(element, isCorrect) {
+      element.classList.toggle("correct", isCorrect);
+      element.classList.toggle("incorrect", !isCorrect);
+    }
+
+    function checkTask(taskIndex) {
+      const task = tasks[taskIndex];
+      const expected = expectedFor(task);
+      let correct = 0;
+      let total = 0;
+
+      task.items.forEach((item, itemIndex) => {
+        const row = document.querySelector(`tr[data-task="${taskIndex}"][data-item="${itemIndex}"]`);
+        const valueInput = row.querySelector('[data-field="value"]');
+        const rankInput = row.querySelector('[data-field="rank"]');
+        const answer = expected.sorted.find(entry => entry.index === itemIndex);
+
+        const valueCorrect = Number.isFinite(parseNumber(valueInput.value))
+          && Math.abs(parseNumber(valueInput.value) - answer.value) <= 0.11;
+        const rankCorrect = Number.isFinite(parseNumber(rankInput.value))
+          && Number(parseNumber(rankInput.value)) === expected.sorted.findIndex(entry => entry.index === itemIndex) + 1;
+
+        mark(valueInput, valueCorrect);
+        mark(rankInput, rankCorrect);
+        total += 2;
+        if (valueCorrect) correct++;
+        if (rankCorrect) correct++;
+
+        const feedback = row.querySelector('[data-feedback="sort"]');
+        feedback.textContent = valueCorrect && rankCorrect ? "Richtig ✓" : "Prüfen";
+        feedback.className = "feedback " + (valueCorrect && rankCorrect ? "success" : "error");
+      });
+
+      const totalInput = document.querySelector(`[data-total="${taskIndex}"]`);
+      const totalCorrect = Number.isFinite(parseNumber(totalInput.value))
+        && Math.abs(parseNumber(totalInput.value) - expected.total) <= 0.11;
+      mark(totalInput, totalCorrect);
+      total++;
+      if (totalCorrect) correct++;
+
+      const totalFeedback = document.querySelector(`[data-total-feedback="${taskIndex}"]`);
+      totalFeedback.textContent = totalCorrect ? "Richtig ✓" : "Prüfen";
+      totalFeedback.className = "feedback " + (totalCorrect ? "success" : "error");
+
+      expected.sorted.forEach((answer, rowIndex) => {
+        const row = document.querySelector(`tr[data-task="${taskIndex}"][data-calc-row="${rowIndex}"]`);
+        const article = row.querySelector('[data-field="article"]');
+        const share = row.querySelector('[data-field="share"]');
+        const cumulative = row.querySelector('[data-field="cumulative"]');
+        const abc = row.querySelector('[data-field="abc"]');
+
+        const articleCorrect = article.value !== "" && Number(article.value) === answer.index;
+        const shareCorrect = Number.isFinite(parseNumber(share.value))
+          && Math.abs(parseNumber(share.value) - answer.share) <= 0.11;
+        const cumulativeCorrect = Number.isFinite(parseNumber(cumulative.value))
+          && Math.abs(parseNumber(cumulative.value) - answer.cumulative) <= 0.11;
+        const abcCorrect = abc.value.trim().toUpperCase() === answer.abc;
+
+        mark(article, articleCorrect);
+        mark(share, shareCorrect);
+        mark(cumulative, cumulativeCorrect);
+        mark(abc, abcCorrect);
+
+        total += 4;
+        if (articleCorrect) correct++;
+        if (shareCorrect) correct++;
+        if (cumulativeCorrect) correct++;
+        if (abcCorrect) correct++;
+
+        const feedback = row.querySelector('[data-feedback="calc"]');
+        const allCorrect = articleCorrect && shareCorrect && cumulativeCorrect && abcCorrect;
+        feedback.textContent = allCorrect ? "Richtig ✓" : "Prüfen";
+        feedback.className = "feedback " + (allCorrect ? "success" : "error");
+      });
+
+      const result = document.getElementById(`result-${taskIndex}`);
+      const allCorrect = correct === total;
+      result.className = "result " + (allCorrect ? "success" : "error");
+      result.textContent = allCorrect
+        ? `Sehr gut! Alle ${total} Einträge sind richtig.`
+        : `${correct} von ${total} Einträgen sind richtig. Prüfe die rot markierten Felder.`;
+    }
+
+    function showSolution(taskIndex) {
+      const task = tasks[taskIndex];
+      const expected = expectedFor(task);
+
+      task.items.forEach((item, itemIndex) => {
+        const row = document.querySelector(`tr[data-task="${taskIndex}"][data-item="${itemIndex}"]`);
+        const answer = expected.sorted.find(entry => entry.index === itemIndex);
+        row.querySelector('[data-field="value"]').value = fmt(answer.value);
+        row.querySelector('[data-field="rank"]').value =
+          expected.sorted.findIndex(entry => entry.index === itemIndex) + 1;
+      });
+
+      document.querySelector(`[data-total="${taskIndex}"]`).value = fmt(expected.total);
+
+      expected.sorted.forEach((answer, rowIndex) => {
+        const row = document.querySelector(`tr[data-task="${taskIndex}"][data-calc-row="${rowIndex}"]`);
+        row.querySelector('[data-field="article"]').value = answer.index;
+        row.querySelector('[data-field="share"]').value = fmt(answer.share);
+        row.querySelector('[data-field="cumulative"]').value = fmt(answer.cumulative);
+        row.querySelector('[data-field="abc"]').value = answer.abc;
+      });
+
+      checkTask(taskIndex);
+    }
+
+    function resetTask(taskIndex) {
+      document.querySelectorAll(`tr[data-task="${taskIndex}"] input, tr[data-task="${taskIndex}"] select`)
+        .forEach(element => {
+          element.value = "";
+          element.classList.remove("correct", "incorrect");
+        });
+
+      const totalInput = document.querySelector(`[data-total="${taskIndex}"]`);
+      totalInput.value = "";
+      totalInput.classList.remove("correct", "incorrect");
+
+      document.querySelectorAll(`tr[data-task="${taskIndex}"] .feedback`).forEach(element => {
+        element.textContent = "";
+        element.className = "feedback";
+      });
+
+      const totalFeedback = document.querySelector(`[data-total-feedback="${taskIndex}"]`);
+      totalFeedback.textContent = "";
+      totalFeedback.className = "feedback";
+
+      const result = document.getElementById(`result-${taskIndex}`);
+      result.textContent = "";
+      result.className = "result";
+    }
+
+    makeTasks();
+  </script>
+</body>
+</html>
